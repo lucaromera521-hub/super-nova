@@ -140,6 +140,64 @@ function favoriteLabel(button, favorited) {
   button.setAttribute('aria-pressed', String(favorited));
 }
 
+function bindMobileNavigation() {
+  const header = document.querySelector('.site-header');
+  const navigation = header?.querySelector('.nav-links');
+  const actions = header?.querySelector('.header-actions');
+  if (!header || !navigation || !actions || header.querySelector('[data-mobile-menu-toggle]')) return;
+
+  const style = document.createElement('style');
+  style.textContent = '@media(max-width:820px){.site-header.has-mobile-menu{position:relative}.site-header.has-mobile-menu .header-actions>a,.site-header.has-mobile-menu .header-actions>.button-ghost{display:none}.site-header.has-mobile-menu .mobile-menu{position:absolute;z-index:5;top:68px;left:0;right:0;display:none;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px)}.site-header.has-mobile-menu .mobile-menu.is-open{display:grid}.site-header.has-mobile-menu .mobile-menu a,.site-header.has-mobile-menu .mobile-menu button{width:100%;justify-content:flex-start;padding:12px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 .86rem var(--body);text-align:left;cursor:pointer}.site-header.has-mobile-menu .mobile-menu a:hover,.site-header.has-mobile-menu .mobile-menu button:hover{background:var(--surface)}.site-header.has-mobile-menu .mobile-menu-toggle{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-size:1.2rem;cursor:pointer}}@media(min-width:821px){.mobile-menu-toggle,.mobile-menu{display:none!important}}';
+  document.head.append(style);
+
+  const menu = document.createElement('div');
+  menu.className = 'mobile-menu';
+  menu.setAttribute('data-mobile-menu', 'true');
+  [...navigation.querySelectorAll('a'), ...actions.querySelectorAll('a')].forEach(link => {
+    const item = document.createElement('a');
+    item.href = link.href;
+    item.textContent = link.textContent.trim();
+    if (link.getAttribute('aria-current')) item.setAttribute('aria-current', link.getAttribute('aria-current'));
+    menu.append(item);
+  });
+  const logout = actions.querySelector('[data-logout]');
+  if (logout) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.textContent = logout.textContent.trim();
+    item.addEventListener('click', () => logout.click());
+    menu.append(item);
+  }
+  if (!menu.children.length) return;
+
+  header.classList.add('has-mobile-menu');
+  const toggle = document.createElement('button');
+  toggle.className = 'mobile-menu-toggle';
+  toggle.type = 'button';
+  toggle.dataset.mobileMenuToggle = 'true';
+  toggle.setAttribute('aria-label', 'Open navigation menu');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = '☰';
+  actions.append(toggle);
+  header.append(menu);
+
+  const closeMenu = () => {
+    menu.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation menu');
+    toggle.textContent = '☰';
+  };
+  toggle.addEventListener('click', () => {
+    const isOpen = menu.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    toggle.textContent = isOpen ? '×' : '☰';
+  });
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+  document.addEventListener('click', event => { if (!header.contains(event.target)) closeMenu(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+}
+
 function bindFavoritesNavigation() {
   const navigation = document.querySelector('[aria-label="Dashboard navigation"]');
   if (!navigation || navigation.querySelector('a[href="pages/favorites.html"]')) return;
@@ -748,4 +806,5 @@ if (window.location.pathname.endsWith('/college.html') || window.location.pathna
 if (['dashboard.html', 'profile.html', 'settings.html', 'college.html', 'year.html', 'subject.html'].some(file => window.location.pathname.endsWith('/' + file))) guardStudentPage();
 if (window.location.pathname.includes('/admin/')) guardAdminPage();
 if (document.body.dataset.page === 'dashboard') bindFavoritesNavigation();
+bindMobileNavigation();
 bindBackNavigation();
