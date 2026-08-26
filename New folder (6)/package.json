@@ -1,0 +1,9 @@
+{
+  "name": "supernova-v1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static SuperNova frontend and Google Apps Script API",
+  "scripts": {
+    "test": "node tests/static-security.test.js"
+  }
+}
